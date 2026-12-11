@@ -4,7 +4,10 @@
 منصة تساعد المواطن على معرفة الوثائق المطلوبة لأي إجراء إداري حسب حالته، وتوجّهه إلى المصدر الرسمي.
 A platform that tells citizens which documents they need for an administrative procedure, based on their own situation, and links to the official source.
 
-# Contributrs
+# Contributors
+Kelanemer Marouane Khalil
+Dahamani Mohamed Amine
+# how to run
 
 ```bash
 python -m venv venv
