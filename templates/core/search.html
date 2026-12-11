@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'search_results' %}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% t 'search_results' %}</h1>
+<form class="search-box mb-4 position-relative" action="{% url 'core:search' %}" method="get" role="search">
+  <div class="input-group">
+    <input class="form-control" type="search" name="q" id="searchInput" autocomplete="off" value="{{ query }}" placeholder="{% t 'search_placeholder' %}">
+    <button class="btn btn-primary" type="submit">{% icon 'search' 'me-1' %}{% t 'search_btn' %}</button>
+  </div>
+  <ul class="list-group suggest-list d-none" id="suggestList"></ul>
+</form>
+
+{% if query and not total %}
+  <div class="alert alert-secondary">{% t 'no_results' %} <a href="{% url 'assistant:index' %}">{% icon 'sparkles' 'me-1' %}{% t 'ask_assistant' %}</a></div>
+{% endif %}
+
+{% if procedures %}
+<h2 class="h6 text-body-secondary">{% t 'results_procedures' %}</h2>
+<div class="list-group mb-4">
+  {% for p, score in procedures %}
+  <a class="list-group-item list-group-item-action" href="{{ p.get_absolute_url }}">
+    <div class="d-flex justify-content-between"><strong>{{ p.category.icon }} {{ p.name }}</strong><small class="text-body-secondary">{{ p.category.name }}</small></div>
+    <small class="text-body-secondary">{{ p.summary|truncatechars:140 }}</small>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if documents %}
+<h2 class="h6 text-body-secondary">{% t 'results_documents' %}</h2>
+<div class="list-group">
+  {% for d, score in documents %}
+  <a class="list-group-item list-group-item-action" href="{{ d.get_absolute_url }}">{% icon 'document' 'me-1' %}{{ d.name }}
+    <small class="d-block text-body-secondary">{{ d.description|truncatechars:140 }}</small></a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

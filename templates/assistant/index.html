@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'assistant_title' %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{% icon 'sparkles' 'me-1' %}{% t 'assistant_title' %}</h1>
+  <p class="text-body-secondary">{% t 'assistant_intro' %}</p>
+  <div class="alert alert-{% if has_llm %}success{% else %}secondary{% endif %} small py-2">
+    {% if has_llm %}{% icon 'robot' 'me-1' %}{% t 'assistant_mode_llm' %}{% else %}{% icon 'book' 'me-1' %}{% t 'assistant_mode_db' %}{% endif %}
+  </div>
+
+  <div class="card"><div class="card-body">
+    <div id="chatLog" class="chat-log mb-3" aria-live="polite"></div>
+    <form id="chatForm" class="input-group" action="{% url 'assistant:ask' %}" method="post">
+      {% csrf_token %}
+      <input class="form-control" id="chatInput" name="question" maxlength="500" autocomplete="off"
+             placeholder="{% t 'assistant_placeholder' %}" required>
+      <button class="btn btn-primary" type="submit" id="chatSend">{% t 'assistant_send' %}</button>
+    </form>
+    <div class="small text-body-secondary mt-2">{% t 'assistant_examples' %}</div>
+  </div></div>
+  <p class="small text-body-secondary mt-3">{% icon 'alert' 'me-1' %}{% t 'disclaimer_short' %}</p>
+</div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  window.DZ.i18n = {
+    thinking: "{% t 'assistant_thinking' %}",
+    sources: "{% t 'sources_title' %}",
+    error: "{% t 'assistant_error' %}"
+  };
+</script>
+{% endblock %}

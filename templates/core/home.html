@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'nav_home' %}{% endblock %}
+{% block content %}
+<section class="hero text-center mb-5">
+  <h1 class="display-6 fw-bold">{% t 'home_title' %}</h1>
+  <p class="lead text-body-secondary">{% t 'home_subtitle' %}</p>
+  <form class="search-box mx-auto position-relative" action="{% url 'core:search' %}" method="get" role="search">
+    <div class="input-group input-group-lg">
+      <input class="form-control" type="search" name="q" id="searchInput" autocomplete="off"
+             placeholder="{% t 'search_placeholder' %}" aria-label="{% t 'nav_search' %}">
+      <button class="btn btn-primary" type="submit">{% icon 'search' 'me-1' %}{% t 'search_btn' %}</button>
+    </div>
+    <ul class="list-group suggest-list d-none" id="suggestList"></ul>
+  </form>
+  <p class="small text-body-secondary mt-2">{% t 'search_examples' %}</p>
+</section>
+
+<h2 class="h5 mb-3">{% t 'browse_categories' %}</h2>
+<div class="row g-3 mb-5">
+  {% for c in categories %}
+  <div class="col-6 col-md-4 col-lg-3">
+    <a class="card cat-card h-100 text-decoration-none" href="{% url 'catalog:procedure_list' %}?category={{ c.slug }}">
+      <div class="card-body text-center">
+        <div class="cat-icon">{% icon c.icon|default:'folder' %}</div>
+        <div class="fw-semibold">{{ c.name }}</div>
+        <div class="small text-body-secondary">{{ c.n }} {% t 'procedures_count' %}</div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <p class="text-body-secondary">{% t 'no_items' %}</p>
+  {% endfor %}
+</div>
+
+{% if popular %}
+<h2 class="h5 mb-3">{% t 'popular' %}</h2>
+<div class="row g-3 mb-5">
+  {% for p in popular %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="small text-body-secondary mb-1">{{ p.category.icon }} {{ p.category.name }}</div>
+        <h3 class="h6"><a class="stretched-link text-decoration-none" href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+        <p class="small text-body-secondary mb-0">{{ p.summary|truncatechars:110 }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="h5 mb-3">{% t 'how_title' %}</h2>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="step-no">1</div><h3 class="h6">{% t 'how_1_t' %}</h3><p class="small mb-0 text-body-secondary">{% t 'how_1_d' %}</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="step-no">2</div><h3 class="h6">{% t 'how_2_t' %}</h3><p class="small mb-0 text-body-secondary">{% t 'how_2_d' %}</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="step-no">3</div><h3 class="h6">{% t 'how_3_t' %}</h3><p class="small mb-0 text-body-secondary">{% t 'how_3_d' %}</p></div></div></div>
+</div>
+{% endblock %}

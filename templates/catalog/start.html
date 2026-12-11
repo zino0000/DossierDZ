@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'wizard_title' %} · {{ procedure.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ procedure.get_absolute_url }}">{{ procedure.name }}</a></li>
+    <li class="breadcrumb-item active">{% t 'wizard_title' %}</li>
+  </ol></nav>
+  <h1 class="h4 mb-4">{% t 'wizard_title' %}: {{ procedure.name }}</h1>
+
+  {% if errors %}
+  <div class="alert alert-danger"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  <form method="post" id="wizardForm" class="card"><div class="card-body">
+    {% csrf_token %}
+    <fieldset class="mb-4">
+      <legend class="h6">1. {% t 'wizard_q_variant' %}</legend>
+      {% for v in variants %}
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="variant" id="variant{{ v.pk }}" value="{{ v.pk }}" data-variant="{{ v.pk }}"
+               {% if selected_variant_id == v.pk|stringformat:"s" %}checked{% endif %} required>
+        <label class="form-check-label" for="variant{{ v.pk }}">{{ v.display_name }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    {% for q in questions %}
+    <fieldset class="mb-4 wizard-q" data-variants="{{ q.variant_ids_csv }}">
+      <legend class="h6">{{ forloop.counter|add:1 }}. {{ q.text }}</legend>
+      {% for c in q.choices.all %}
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="q_{{ q.pk }}" id="c{{ c.pk }}" value="{{ c.pk }}"
+               {% if q.selected == c.pk|stringformat:"s" %}checked{% endif %}>
+        <label class="form-check-label" for="c{{ c.pk }}">{{ c.label }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+
+    <fieldset class="mb-4">
+      <legend class="h6">{{ questions|length|add:2 }}. {% t 'wizard_q_wilaya' %}</legend>
+      <select class="form-select" name="wilaya">
+        <option value="">{% t 'wizard_wilaya_any' %}</option>
+        {% for w in wilayas %}<option value="{{ w.pk }}" {% if selected_wilaya == w.pk|stringformat:"s" %}selected{% endif %}>{{ w }}</option>{% endfor %}
+      </select>
+    </fieldset>
+
+    <button class="btn btn-primary btn-lg w-100" type="submit">{% t 'wizard_submit' %} {% icon 'arrow-right' 'ms-1' %}</button>
+  </div></form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+Django>=5.1,<5.3
+djangorestframework>=3.15
+reportlab>=4.0
+qrcode[pil]>=7.4
+Pillow>=10.0
+arabic-reshaper>=3.0
+python-bidi>=0.5
+# Only needed for the AI assistant (optional, it also works without a key)
+anthropic>=0.40

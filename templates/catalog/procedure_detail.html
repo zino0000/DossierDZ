@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ procedure.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'catalog:procedure_list' %}">{% t 'procedures_title' %}</a></li>
+  <li class="breadcrumb-item active">{{ procedure.name }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="small text-body-secondary">{{ procedure.category.icon }} {{ procedure.category.name }}</div>
+    <h1 class="h3">{{ procedure.name }}</h1>
+    {% with obj=procedure %}{% include "partials/verification.html" %}{% endwith %}
+    {% if procedure.summary %}<p class="mt-3">{{ procedure.summary|linebreaksbr }}</p>{% endif %}
+
+    {% if prerequisites %}
+    <div class="alert alert-info">
+      <strong>{% icon 'compass' 'me-1' %}{% t 'prerequisites_title' %}</strong>
+      <div class="small">{% t 'prerequisites_hint' %}</div>
+      <ol class="mb-0 mt-2">
+        {% for p in prerequisites %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></li>{% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+
+    {% if procedure.eligibility %}
+    <h2 class="h6 mt-4">{% icon 'check-circle' 'me-1' %}{% t 'eligibility' %}</h2><p>{{ procedure.eligibility|linebreaksbr }}</p>
+    {% endif %}
+    {% if procedure.where %}
+    <h2 class="h6 mt-4">{% icon 'pin' 'me-1' %}{% t 'where_to_submit' %}</h2><p>{{ procedure.where|linebreaksbr }}</p>
+    {% endif %}
+
+    <h2 class="h5 mt-4">{% t 'variants_available' %}</h2>
+    <div class="accordion" id="variantsAcc">
+      {% for v in variants %}
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#v{{ v.pk }}">{{ v.display_name }}</button>
+        </h3>
+        <div id="v{{ v.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#variantsAcc">
+          <div class="accordion-body">
+            {% if v.conditions %}<p>{{ v.conditions|linebreaksbr }}</p>{% endif %}
+            <dl class="row small mb-2">
+              {% if v.fee %}<dt class="col-sm-3">{% t 'fees' %}</dt><dd class="col-sm-9">{{ v.fee }}</dd>{% endif %}
+              {% if v.duration %}<dt class="col-sm-3">{% t 'duration' %}</dt><dd class="col-sm-9">{{ v.duration }}</dd>{% endif %}
+            </dl>
+            {% if v.steps_list %}
+            <div class="small fw-semibold">{% t 'steps' %}</div>
+            <ol class="small">{% for s in v.steps_list %}<li>{{ s }}</li>{% endfor %}</ol>
+            {% endif %}
+            {% if v.notes %}<p class="small text-body-secondary">{{ v.notes|linebreaksbr }}</p>{% endif %}
+            <a class="btn btn-sm btn-primary" href="{% url 'catalog:start' procedure.slug %}?case={{ v.code }}">{% t 'start_dossier' %}</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}<p class="text-body-secondary">{% t 'no_items' %}</p>{% endfor %}
+    </div>
+
+    {% include "partials/sources.html" with sources=sources official_url=procedure.official_url %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card sticky-lg-top" style="top: 5rem"><div class="card-body">
+      <a class="btn btn-primary w-100 mb-2" href="{% url 'catalog:start' procedure.slug %}">{% icon 'checklist' 'me-1' %}{% t 'start_dossier' %}</a>
+      {% if can_compare %}<a class="btn btn-outline-primary w-100 mb-2" href="{% url 'catalog:compare' procedure.slug %}">{% icon 'compare' 'me-1' %}{% t 'compare_variants' %}</a>{% endif %}
+      {% if procedure.official_url %}<a class="btn btn-outline-success w-100 mb-2" href="{{ procedure.official_url }}" target="_blank" rel="noopener noreferrer">{% icon 'link' 'me-1' %}{% t 'official_link' %}</a>{% endif %}
+      <button class="btn btn-link btn-sm w-100" type="button" data-bs-toggle="modal" data-bs-target="#reportModal">{% icon 'flag' 'me-1' %}{% t 'report_error' %}</button>
+      {% if unlocks %}
+      <hr><div class="small fw-semibold mb-1">{% t 'unlocks_title' %}</div>
+      <ul class="small mb-0">{% for u in unlocks %}<li><a href="{{ u.get_absolute_url }}">{{ u.name }}</a></li>{% endfor %}</ul>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

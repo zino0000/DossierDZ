@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'offline_title' %}{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="offline-icon">{% icon 'offline' %}</div>
+  <h1 class="h3">{% t 'offline_title' %}</h1>
+  <p class="text-body-secondary">{% t 'offline_body' %}</p>
+  <a class="btn btn-primary" href="{% url 'dossiers:list' %}">{% t 'my_dossiers' %}</a>
+</div>
+{% endblock %}

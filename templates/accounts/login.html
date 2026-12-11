@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'login_title' %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <h1 class="h4 mb-3">{% t 'login_title' %}</h1>
+  <form method="post" class="card"><div class="card-body">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger small">{% t 'login_error' %}</div>{% endif %}
+    <div class="mb-3"><label class="form-label" for="id_username">{% t 'username' %}</label>
+      <input class="form-control" type="text" name="username" id="id_username" autofocus required></div>
+    <div class="mb-3"><label class="form-label" for="id_password">{% t 'password' %}</label>
+      <input class="form-control" type="password" name="password" id="id_password" required></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary w-100" type="submit">{% t 'nav_login' %}</button>
+  </div></form>
+  <p class="small mt-3">{% t 'no_account' %} <a href="{% url 'accounts:register' %}">{% t 'nav_register' %}</a></p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'compare_title' %} · {{ procedure.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{{ procedure.get_absolute_url }}">{{ procedure.name }}</a></li>
+  <li class="breadcrumb-item active">{% t 'compare_title' %}</li>
+</ol></nav>
+<h1 class="h4 mb-3">{% icon 'compare' 'me-1' %}{% t 'compare_title' %}: {{ procedure.name }}</h1>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-sm-5"><select class="form-select" name="a">{% for v in variants %}<option value="{{ v.code }}" {% if v == a %}selected{% endif %}>{{ v.display_name }}</option>{% endfor %}</select></div>
+  <div class="col-sm-5"><select class="form-select" name="b">{% for v in variants %}<option value="{{ v.code }}" {% if v == b %}selected{% endif %}>{{ v.display_name }}</option>{% endfor %}</select></div>
+  <div class="col-sm-2"><button class="btn btn-primary w-100" type="submit">{% t 'compare_btn' %}</button></div>
+</form>
+
+{% if a and b %}
+<div class="table-responsive">
+<table class="table table-bordered align-middle">
+  <thead><tr><th>{% t 'compare_row_doc' %}</th><th>{{ a.display_name }}</th><th>{{ b.display_name }}</th></tr></thead>
+  <tbody>
+    <tr><th>{% t 'fees' %}</th><td>{{ a.fee|default:"—" }}</td><td>{{ b.fee|default:"—" }}</td></tr>
+    <tr><th>{% t 'duration' %}</th><td>{{ a.duration|default:"—" }}</td><td>{{ b.duration|default:"—" }}</td></tr>
+    {% for r in rows %}
+    <tr class="{% if not r.same %}table-warning{% endif %}">
+      <td><a href="{{ r.document.get_absolute_url }}">{{ r.document.name }}</a></td>
+      <td>{% if r.a %}<span class="badge {{ r.a.priority|priority_class }}">{% priority_label r.a.priority %}</span>{% if r.a.conditions.all %} <small class="text-body-secondary">{% t 'conditional' %}</small>{% endif %}{% else %}<span class="text-body-secondary">{% t 'compare_not_required' %}</span>{% endif %}</td>
+      <td>{% if r.b %}<span class="badge {{ r.b.priority|priority_class }}">{% priority_label r.b.priority %}</span>{% if r.b.conditions.all %} <small class="text-body-secondary">{% t 'conditional' %}</small>{% endif %}{% else %}<span class="text-body-secondary">{% t 'compare_not_required' %}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="small text-body-secondary"><span class="legend-swatch"></span> {% t 'compare_legend' %}</p>
+{% else %}
+<p class="text-body-secondary">{% t 'compare_need_two' %}</p>
+{% endif %}
+{% endblock %}

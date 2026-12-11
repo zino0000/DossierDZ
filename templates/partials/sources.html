@@ -1,0 +1,17 @@
+{% load ui %}
+{% if sources or official_url %}
+<h2 class="h6 mt-4">{% icon 'paperclip' 'me-1' %}{% t 'sources_title' %}</h2>
+<ul class="list-unstyled small mb-0">
+  {% if official_url %}
+  <li class="mb-1"><span class="badge text-bg-success">{% t 'kind_official' %}</span>
+    <a href="{{ official_url }}" target="_blank" rel="noopener noreferrer">{% t 'official_link' %}</a></li>
+  {% endif %}
+  {% for s in sources %}
+  <li class="mb-1">
+    <span class="badge {% if s.kind == 'official' %}text-bg-success{% elif s.kind == 'unofficial' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ s.kind|kind_label }}</span>
+    <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title|default:s.url }}</a>
+    {% if s.last_verified %}<span class="text-body-secondary">· {{ s.last_verified|date:"j F Y" }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'dash_title' %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">{% icon 'chart' 'me-1' %}{% t 'dash_title' %}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-sm btn-primary" href="{% url 'admin:catalog_procedure_add' %}">＋ {% t 'dash_add_procedure' %}</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'admin:catalog_document_add' %}">＋ {% t 'dash_add_document' %}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'admin:index' %}">{% icon 'settings' 'me-1' %}{% t 'nav_admin' %}</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-n">{{ counts.procedures }}</div><div class="small text-body-secondary">{% t 'dash_procedures' %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-n">{{ counts.documents }}</div><div class="small text-body-secondary">{% t 'dash_documents' %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-n">{{ counts.requirements }}</div><div class="small text-body-secondary">{% t 'dash_rules' %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-n">{{ counts.dossiers }}</div><div class="small text-body-secondary">{% t 'dash_dossiers' %} ({{ counts.dossiers_30d }} / 30d)</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'hourglass' 'me-1' %}{% t 'dash_needs_review' %}</h2>
+      {% for p in review %}
+      <div class="d-flex justify-content-between border-bottom py-1 small">
+        <a href="{% url 'admin:catalog_procedure_change' p.pk %}">{{ p.name }}</a>
+        <span class="text-body-secondary">{% if p.last_verified %}{{ p.last_verified|date:"j M Y" }}{% else %}{% t 'never_verified' %}{% endif %} · {{ p.status }}</span>
+      </div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% icon 'check' 'me-1' %}{% t 'dash_nothing' %}</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'paperclip' 'me-1' %}{% t 'dash_no_official' %} ({{ no_official_count }})</h2>
+      {% for r in no_official_source %}
+      <div class="border-bottom py-1 small"><a href="{% url 'admin:catalog_requirement_change' r.pk %}">{{ r.variant.procedure.name }} / {{ r.variant.display_name }}{% icon 'arrow-right' 'mx-1' %}{{ r.document.name }}</a></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% icon 'check' 'me-1' %}{% t 'dash_nothing' %}</p>{% endfor %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'fire' 'me-1' %}{% t 'dash_popular' %}</h2>
+      {% for p in popular %}
+      <div class="small mb-2"><div class="d-flex justify-content-between"><span>{{ p.name }}</span><span>{{ p.n }}</span></div>
+        <div class="bar"><span style="width: {% widthratio p.n max_popular 100 %}%"></span></div></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% t 'dash_no_data' %}</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'inbox' 'me-1' %}{% t 'dash_missing' %}</h2>
+      {% for m in missing_docs %}
+      <div class="small mb-2"><div class="d-flex justify-content-between"><span>{{ m.document__name_ar }}</span><span>{{ m.n }}</span></div>
+        <div class="bar warn"><span style="width: {% widthratio m.n max_missing 100 %}%"></span></div></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% t 'dash_no_data' %}</p>{% endfor %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'route' 'me-1' %}{% t 'dash_stuck' %}</h2>
+      {% for r in completion %}
+      <div class="small mb-2"><div class="d-flex justify-content-between"><span>{{ r.procedure.name }} ({{ r.n }})</span><span>{{ r.avg }}%</span></div>
+        <div class="bar"><span style="width: {{ r.avg }}%"></span></div></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% t 'dash_no_data' %}</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'search' 'me-1' %}{% t 'dash_searches' %} ({{ counts.searches_30d }} / 30d)</h2>
+      <div class="row">
+        <div class="col-6"><div class="small fw-semibold mb-1">{% t 'dash_top_searches' %}</div>
+          {% for s in top_searches %}<div class="small d-flex justify-content-between"><span>{{ s.normalized }}</span><span>{{ s.n }}</span></div>{% empty %}<span class="small text-body-secondary">—</span>{% endfor %}</div>
+        <div class="col-6"><div class="small fw-semibold mb-1 text-danger">{% t 'dash_zero_results' %}</div>
+          {% for s in zero_searches %}<div class="small d-flex justify-content-between"><span>{{ s.normalized }}</span><span>{{ s.n }}</span></div>{% empty %}<span class="small text-body-secondary">—</span>{% endfor %}</div>
+      </div>
+      <p class="small text-body-secondary mt-2 mb-0">{% t 'dash_zero_hint' %}</p>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'flag' 'me-1' %}{% t 'dash_reports' %} ({{ counts.open_reports }})</h2>
+      {% for r in reports %}
+      <div class="border-bottom py-1 small"><a href="{% url 'admin:core_errorreport_change' r.pk %}">{{ r.message|truncatechars:80 }}</a>
+        <span class="text-body-secondary">· {{ r.procedure|default:r.document|default:"" }} · {{ r.created_at|date:"j M" }}</span></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% icon 'check' 'me-1' %}{% t 'dash_nothing' %}</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{% icon 'history' 'me-1' %}{% t 'dash_audit' %}</h2>
+      {% for a in audit %}
+      <div class="border-bottom py-1 small"><span class="badge text-bg-secondary">{{ a.action }}</span> {{ a.model_name }}: {{ a.object_repr|truncatechars:50 }}
+        <span class="text-body-secondary">· {{ a.user|default:"—" }} · {{ a.created_at|date:"j M H:i" }}</span></div>
+      {% empty %}<p class="small text-body-secondary mb-0">{% t 'dash_no_data' %}</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

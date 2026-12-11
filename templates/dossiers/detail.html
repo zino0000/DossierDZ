@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ procedure.name }} — {{ variant.display_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'dossiers:list' %}">{% t 'my_dossiers' %}</a></li>
+  <li class="breadcrumb-item active">{{ procedure.name }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1">{% icon 'checklist' 'me-1' %}{{ procedure.name }}</h1>
+    <div class="mb-3"><span class="badge text-bg-primary">{{ variant.display_name }}</span>
+      {% if dossier.wilaya %}<span class="badge text-bg-secondary">{% icon 'pin' 'me-1' %}{{ dossier.wilaya.name }}</span>{% endif %}</div>
+
+    {% if not request.user.is_authenticated %}
+    <div class="alert alert-info small py-2">{% icon 'idea' 'me-1' %}{% t 'guest_hint' %} <a href="{% url 'accounts:register' %}">{% t 'nav_register' %}</a></div>
+    {% endif %}
+
+    {% if prerequisites %}
+    <div class="alert alert-warning small">
+      <strong>{% icon 'compass' 'me-1' %}{% t 'steps_before' %}</strong>
+      {% for p in prerequisites %}<a href="{{ p.get_absolute_url }}">{{ p.name }}</a>{% if not forloop.last %}{% icon 'arrow-left' 'mx-1' %}{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card mb-3"><div class="card-body" id="progressCard"
+         data-total="{{ dossier.total_count }}">
+      <div class="d-flex justify-content-between mb-2">
+        <strong>{% t 'progress' %}</strong>
+        <span><span id="readyCount">{{ dossier.ready_count }}</span> / <span id="totalCount">{{ dossier.total_count }}</span></span>
+      </div>
+      {% include "partials/progress.html" with percent=dossier.progress height="1.5rem" %}
+      <div class="small mt-2 text-body-secondary">{% t 'essential_left' %}: <strong id="essentialLeft">{{ essential_left }}</strong></div>
+    </div></div>
+
+    <ul class="list-group mb-4" id="itemList">
+      {% for item in items %}
+      <li class="list-group-item doc-item {% if item.is_ready %}is-ready{% endif %}" data-item="{{ item.pk }}">
+        <div class="d-flex gap-3 align-items-start">
+          <form method="post" action="{% url 'dossiers:item' dossier.pk item.pk %}" class="item-toggle">
+            {% csrf_token %}<input type="hidden" name="toggle" value="1">
+            <button type="submit" class="btn btn-check-lg {% if item.is_ready %}btn-success{% else %}btn-outline-secondary{% endif %}"
+                    aria-label="{% if item.is_ready %}{% t 'mark_pending' %}{% else %}{% t 'mark_ready' %}{% endif %}">{% if item.is_ready %}{% icon 'check' %}{% else %}&nbsp;{% endif %}</button>
+          </form>
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <a class="fw-semibold doc-name text-decoration-none" href="{{ item.document.get_absolute_url }}">{{ item.document.name }}</a>
+              <span class="badge {{ item.priority|priority_class }}">{% priority_label item.priority %}</span>
+              {% if item.quantity > 1 %}<span class="badge text-bg-light border">× {{ item.quantity }}</span>{% endif %}
+            </div>
+            {% if item.requirement.note %}<div class="small text-body-secondary">{{ item.requirement.note }}</div>{% endif %}
+            {% if item.document.where %}<div class="small text-body-secondary">{% icon 'pin' 'me-1' %}{{ item.document.where|truncatechars:120 }}</div>{% endif %}
+            {% if item.needs_first %}
+            <div class="small text-warning-emphasis">{% icon 'compass' 'me-1' %}{% t 'docs_needed_first' %}:
+              {% for d in item.needs_first %}<a href="{{ d.get_absolute_url }}">{{ d.name }}</a>{% if not forloop.last %}، {% endif %}{% endfor %}</div>
+            {% endif %}
+            {% if item.days_left is not None %}
+            <div class="small {% if item.days_left < 0 %}text-danger{% elif item.days_left < 30 %}text-warning-emphasis{% else %}text-body-secondary{% endif %}">
+              {% icon 'alarm' 'me-1' %}{% if item.days_left < 0 %}{% t 'expired' %}{% else %}{% t 'expires_in_days' %}: {{ item.days_left }}{% endif %}
+            </div>
+            {% endif %}
+            <details class="mt-1">
+              <summary class="small text-primary" role="button">{% icon 'edit' 'me-1' %}{% t 'note_label' %} / {% t 'expiry_label' %}</summary>
+              <form method="post" action="{% url 'dossiers:item' dossier.pk item.pk %}" class="row g-2 mt-1 item-meta">
+                {% csrf_token %}
+                <div class="col-sm-7"><input class="form-control form-control-sm" name="note" value="{{ item.note }}" maxlength="500" placeholder="{% t 'note_label' %}"></div>
+                <div class="col-sm-3"><input class="form-control form-control-sm" type="date" name="expiry_date" value="{{ item.expiry_date|date:'Y-m-d' }}" title="{% t 'expiry_label' %}"></div>
+                <div class="col-sm-2"><button class="btn btn-sm btn-outline-primary w-100" type="submit">{% t 'save' %}</button></div>
+              </form>
+            </details>
+          </div>
+        </div>
+      </li>
+      {% empty %}
+      <li class="list-group-item text-body-secondary">{% t 'no_items' %}</li>
+      {% endfor %}
+    </ul>
+
+    <h2 class="h5">{% icon 'pin' 'me-1' %}{% t 'offices_title' %}</h2>
+    {% if offices %}
+    <div class="row g-2 mb-3">
+      {% for o in offices %}
+      <div class="col-md-6"><div class="card h-100"><div class="card-body small">
+        <strong>{{ o.name }}</strong>
+        {% if o.address %}<div>{{ o.address }}</div>{% endif %}
+        {% if o.phone %}<div>{% icon 'phone' 'me-1' %}<span dir="ltr">{{ o.phone }}</span></div>{% endif %}
+        {% if o.hours %}<div>{% icon 'history' 'me-1' %}{{ o.hours }}</div>{% endif %}
+        {% if o.map_url %}<a href="{{ o.map_url }}" target="_blank" rel="noopener noreferrer">{% icon 'map' 'me-1' %}{% t 'open_map' %}</a>{% endif %}
+      </div></div></div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-secondary small">{% if procedure.where %}{{ procedure.where|linebreaksbr }}{% else %}{% t 'no_offices' %}{% endif %}</div>
+    {% endif %}
+
+    {% if variant.steps_list %}
+    <h2 class="h5 mt-4">{% icon 'steps' 'me-1' %}{% t 'steps' %}</h2>
+    <ol>{% for s in variant.steps_list %}<li>{{ s }}</li>{% endfor %}</ol>
+    {% endif %}
+    {% if variant.fee or variant.duration %}
+    <dl class="row small">
+      {% if variant.fee %}<dt class="col-sm-3">{% t 'fees' %}</dt><dd class="col-sm-9">{{ variant.fee }}</dd>{% endif %}
+      {% if variant.duration %}<dt class="col-sm-3">{% t 'duration' %}</dt><dd class="col-sm-9">{{ variant.duration }}</dd>{% endif %}
+    </dl>
+    {% endif %}
+
+    {% with obj=procedure %}{% include "partials/verification.html" %}{% endwith %}
+    {% include "partials/sources.html" with sources=sources official_url=procedure.official_url %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card sticky-lg-top" style="top: 5rem"><div class="card-body d-grid gap-2">
+      <a class="btn btn-primary" href="{% url 'dossiers:pdf' dossier.pk %}">{% icon 'document' 'me-1' %}{% t 'download_pdf' %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'dossiers:ics' dossier.pk %}">{% icon 'calendar' 'me-1' %}{% t 'add_calendar' %}</a>
+      {% if procedure.official_url %}<a class="btn btn-outline-success" href="{{ procedure.official_url }}" target="_blank" rel="noopener noreferrer">{% icon 'link' 'me-1' %}{% t 'official_link' %}</a>{% endif %}
+      <a class="btn btn-outline-secondary" href="{% url 'catalog:compare' procedure.slug %}">{% icon 'compare' 'me-1' %}{% t 'compare_variants' %}</a>
+      <button class="btn btn-link btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#reportModal">{% icon 'flag' 'me-1' %}{% t 'report_error' %}</button>
+      <form method="post" action="{% url 'dossiers:delete' dossier.pk %}" data-confirm="{% t 'confirm_delete' %}">
+        {% csrf_token %}<button class="btn btn-sm btn-outline-danger w-100" type="submit">{% icon 'trash' 'me-1' %}{% t 'delete_dossier' %}</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

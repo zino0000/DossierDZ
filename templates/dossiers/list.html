@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'my_dossiers' %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{% icon 'folder-open' 'me-1' %}{% t 'my_dossiers' %}</h1>
+{% if not request.user.is_authenticated and dossiers %}
+<div class="alert alert-info small">{% icon 'idea' 'me-1' %}{% t 'guest_hint' %} <a href="{% url 'accounts:register' %}">{% t 'nav_register' %}</a></div>
+{% endif %}
+<div class="row g-3">
+  {% for d in dossiers %}
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6"><a class="text-decoration-none" href="{{ d.get_absolute_url }}">{{ d.variant.procedure.name }} — {{ d.variant.display_name }}</a></h2>
+      <div class="small text-body-secondary mb-2">{{ d.created_at|date:"j F Y" }}{% if d.wilaya %} · {{ d.wilaya.name }}{% endif %}</div>
+      {% include "partials/progress.html" with percent=d.progress %}
+      <div class="small mt-2">{{ d.ready_count }} / {{ d.total_count }}</div>
+    </div></div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-secondary">{% t 'no_dossiers' %} <a href="{% url 'catalog:procedure_list' %}">{% t 'procedures_title' %}</a></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

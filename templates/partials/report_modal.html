@@ -1,0 +1,27 @@
+{% load ui %}
+<div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{% url 'core:report' %}">
+      {% csrf_token %}
+      <input type="hidden" name="page_url" id="reportPageUrl" value="{{ request.get_full_path }}">
+      <input type="hidden" name="procedure" value="{{ procedure.slug|default:'' }}">
+      <input type="hidden" name="document" value="{{ document.slug|default:'' }}">
+      <div class="d-none" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="modal-header">
+        <h5 class="modal-title">{% icon 'flag' 'me-1' %}{% t 'report_title' %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-body-secondary small">{% t 'report_hint' %}</p>
+        <label class="form-label" for="reportMessage">{% t 'report_message' %}</label>
+        <textarea class="form-control mb-3" id="reportMessage" name="message" rows="4" required maxlength="2000"></textarea>
+        <label class="form-label" for="reportContact">{% t 'report_contact' %}</label>
+        <input class="form-control" id="reportContact" name="contact" maxlength="200">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% t 'report_cancel' %}</button>
+        <button type="submit" class="btn btn-primary">{% t 'report_send' %}</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+{% load ui %}
+<div class="verify-box small">
+  {% if obj.status == 'verified' %}
+    <span class="badge text-bg-success">{% icon 'check' 'me-1' %}{% t 'status_verified' %}</span>
+  {% else %}
+    <span class="badge text-bg-warning">{% icon 'alert' 'me-1' %}{% t 'status_draft' %}</span>
+  {% endif %}
+  <span class="text-body-secondary ms-2">
+    {% t 'last_verified' %}:
+    {% if obj.last_verified %}{{ obj.last_verified|date:"j F Y" }}{% else %}{% t 'never_verified' %}{% endif %}
+  </span>
+  {% if obj.is_stale %}<div class="text-warning-emphasis mt-1">{% icon 'hourglass' 'me-1' %}{% t 'stale_warning' %}</div>{% endif %}
+</div>

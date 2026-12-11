@@ -1,0 +1,4 @@
+{% load ui %}
+<div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" style="height: {{ height|default:'1.1rem' }}">
+  <div class="progress-bar {{ percent|progress_class }}" style="width: {{ percent }}%" data-progress-bar>{{ percent }}%</div>
+</div>

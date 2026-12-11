@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'about_title' %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-3">{% t 'about_title' %}</h1>
+  <p>{% t 'about_p1' %}</p>
+  <p>{% t 'about_p2' %}</p>
+  <div class="alert alert-warning">{% icon 'alert' 'me-1' %}{% t 'disclaimer_full' %}</div>
+  <h2 class="h5 mt-4">{% t 'about_how_verified' %}</h2>
+  <p>{% t 'about_p3' %}</p>
+</div></div>
+{% endblock %}
