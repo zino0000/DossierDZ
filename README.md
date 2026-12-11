@@ -5,8 +5,8 @@
 A platform that tells citizens which documents they need for an administrative procedure, based on their own situation, and links to the official source.
 
 # Contributors
-Kelanemer Marouane Khalil
-Dahamani Mohamed Amine
+* Kelanemer Marouane Khalil
+* Dahamani Mohamed Amine
 # how to run
 
 ```bash
